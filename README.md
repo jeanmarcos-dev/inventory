@@ -41,14 +41,15 @@ Capabilities layered on top of upstream MSI. Some are **always-on** integrity
 guarantees, enforced once installed; the **opt-in** ones are off by default and
 configured under *Stores > Configuration > Catalog > Inventory*.
 
-| Feature                        | Activation | 2.4.9      | 2.4.8      | 2.4.7      |
-|--------------------------------|------------|------------|------------|------------|
-| Source-level reservations      | opt-in     | `2.4.9.6`  | `2.4.8.8`  | `2.4.7.7`  |
-| Source-level concurrency lock  | always on  | `2.4.9.7`  | `2.4.8.9`  | `2.4.7.8`  |
-| Reservation integrity guards   | always on  | `2.4.9.10` | `2.4.8.12` | `2.4.7.11` |
-| Reservation reconciliation     | opt-in     | `2.4.9.10` | `2.4.8.12` | `2.4.7.11` |
-| Supply-side oversell detection | opt-in     | `2.4.9.11` | `2.4.8.13` | `2.4.7.12` |
-| Storefront stock visualizer    | opt-in     | `2.4.9.13` | `2.4.8.14` | `2.4.7.13` |
+| Feature                         | Activation | 2.4.9      | 2.4.8      | 2.4.7      |
+|---------------------------------|------------|------------|------------|------------|
+| Source-level reservations       | opt-in     | `2.4.9.6`  | `2.4.8.8`  | `2.4.7.7`  |
+| Source-level concurrency lock   | always on  | `2.4.9.7`  | `2.4.8.9`  | `2.4.7.8`  |
+| Reservation integrity guards    | always on  | `2.4.9.10` | `2.4.8.12` | `2.4.7.11` |
+| Reservation reconciliation      | opt-in     | `2.4.9.10` | `2.4.8.12` | `2.4.7.11` |
+| Supply-side oversell detection  | opt-in     | `2.4.9.11` | `2.4.8.13` | `2.4.7.12` |
+| Storefront stock visualizer     | opt-in     | `2.4.9.13` | `2.4.8.14` | `2.4.7.13` |
+| Admin salable quantity by source| always on  | `2.4.9.17` | `2.4.8.18` | —          |
 
 ### Source-level reservations
 
@@ -240,6 +241,37 @@ On deploy the module registers per-product override attributes and a
 message-queue topology, so run `bin/magento setup:upgrade` (and
 `setup:di:compile` for production). When the purge resolves to the queue, run the
 consumer `bin/magento queue:consumers:start inventory.stockvisualizer.purge`.
+
+### Admin salable quantity by source
+
+Upstream shows the quantity a source physically holds and the salable quantity a
+stock aggregates, but nothing in between: a *Sources* section reporting 10 on hand
+next to a *Product Salable Quantity* of 7 leaves no way to tell which source holds
+the missing 3.
+
+The *Product Salable Quantity* section of the product form and the *Salable
+Quantity* column of the product grid now report, for every source of a stock, the
+quantity on hand, that source's reservation balance and the salable quantity they
+add up to. The aggregate Magento already showed becomes the total of that
+breakdown.
+
+| Source       | On hand | Reservations | Salable |
+|--------------|---------|--------------|---------|
+| SLR Source A | 5       | −2           | 3       |
+| SLR Source B | 10      | 0            | 10      |
+| **Salable quantity** |  |              | **13**  |
+
+Sources that contribute nothing are still listed and labelled — a disabled source,
+or a source item set out of stock — so a zero reads as a reason rather than a
+defect. Nothing is configurable and nothing is hidden behind a flag; with a single
+source the breakdown would only repeat the aggregate, so the section renders
+exactly as upstream.
+
+The breakdown is exact only with [source-level reservations](#source-level-reservations)
+on. Without them it degrades to the quantity on hand, because reservations are
+then held per stock and cannot be attributed to a source — the gap source-level
+reservations exist to close. A grid page resolves in one pair of queries, and the
+breakdown stays collapsed until expanded, which costs no further request.
 
 ## Installation
 
