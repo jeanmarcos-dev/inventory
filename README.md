@@ -11,6 +11,11 @@ so no application code changes are required.
 > Derived from [magento/inventory](https://github.com/magento/inventory)
 > (Copyright Adobe). Not affiliated with or endorsed by Adobe.
 
+> **Looking for the line that removes the Default Stock?** That work moved to a separate
+> package, [`jeanmarcos/msi-core`](https://github.com/jeanmarcos-dev/msi-core). This package
+> stays a drop-in replacement and keeps receiving fixes; see
+> [A second package](#a-second-package-msi-core) below for which one you want.
+
 ## Compatibility
 
 **Magento Open Source**
@@ -312,11 +317,49 @@ Releases are tagged `2.4.<line>.<n>`, where `<line>` mirrors the Magento minor
 line and `<n>` is this distribution's release counter (independent of Adobe's
 `-pN` patch naming).
 
+The scheme is deliberately not semantic, because it does not need to be: this
+package is a drop-in replacement, so there is no version at which upgrading
+within a line can break you.
+
+## A second package: msi-core
+
+The same fork also produces [`jeanmarcos/msi-core`](https://github.com/jeanmarcos-dev/msi-core),
+which takes MSI one step further: it removes the special Default Stock entirely.
+Stock id 1 stops being a MySQL view over `cataloginventory_stock_status` and
+becomes a real indexed stock like any other, the composite indexers cover it, and
+the `cataloginventory_*` tables are neither read nor written.
+
+That collapses the ~50 `if ($stockId === $defaultStockId)` branches across twenty
+modules into one code path — but it changes the schema and the data contract, so
+it is **not** a drop-in replacement and it cannot share this package's versioning.
+It carries plain Semantic Versioning instead.
+
+| | `jeanmarcos/inventory` | `jeanmarcos/msi-core` |
+|---|---|---|
+| Drop-in | yes | no — schema migration, downtime |
+| Magento | 2.4.7, 2.4.8, 2.4.9 | 2.4.9 |
+| Versioning | `2.4.<line>.<n>` | SemVer |
+| `cataloginventory_*` | written as upstream does | frozen, never written |
+| Raw-SQL readers of those tables | keep working | documented break |
+
+**Stay here** if you want the curated fixes and the exclusive features above with
+nothing else changing. **Go there** if you want one inventory system instead of
+two and can accept the migration.
+
+The two packages provide the same modules and cannot coexist; `msi-core` declares
+a Composer `conflict` on this one, so a tree holding both is refused rather than
+silently broken. Both are maintained: a fix that applies to both is ported.
+
 ## Branches
 
 - `dist-2.4.7`, `dist-2.4.8`, `dist-2.4.9` — the per-line distributions
   (packaging plus curated fixes). Releases are tagged here.
 - `develop` — untouched mirror of upstream `magento/inventory`.
+
+The former `next-release` branch is gone: it became `jeanmarcos/msi-core` and
+lives in [its own repository](https://github.com/jeanmarcos-dev/msi-core). It had
+to move, because Packagist serves every branch of a repository under a single
+package name, so a second package identity needs a second repository.
 
 ## License
 
