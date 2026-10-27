@@ -1,5 +1,22 @@
 # jeanmarcos/inventory
 
+> **This package is no longer maintained.** No further fixes or releases will be published for the
+> 2.4.7, 2.4.8 or 2.4.9 lines. Development continues in
+> [`jeanmarcos/msi-core`](https://github.com/jeanmarcos-dev/msi-core).
+>
+> **Do not run it on MySQL.** From 2.4.7.8, 2.4.8.9 and 2.4.9.7 on, the per-source checkout lock
+> has a 73-character name. MySQL 5.7.5 and later reject `GET_LOCK` names longer than 64, so every
+> order with managed stock fails at the lock. MariaDB accepts long names. The fix shipped only in
+> msi-core 1.1.3 ([msi-core#10](https://github.com/jeanmarcos-dev/msi-core/issues/10)).
+>
+> - **Magento 2.4.9 or Mage-OS 3:** move to
+>   [`jeanmarcos/msi-core`](https://jeanmarcos-dev.github.io/msi-core/). It is not a drop-in
+>   replacement: it migrates the schema with no downgrade path, so read
+>   [Coming from `jeanmarcos/inventory`](https://jeanmarcos-dev.github.io/msi-core/start/install/#coming-from-jeanmarcosinventory)
+>   first.
+> - **Magento 2.4.7 or 2.4.8:** there is no maintained successor. Magento's own MSI is the
+>   alternative.
+
 Community distribution of Magento **Multi-Source Inventory (MSI)** with curated
 community fixes shipped ahead of Adobe's upstream release cadence, redistributed
 under **AFL-3.0**.
@@ -10,11 +27,6 @@ so no application code changes are required.
 
 > Derived from [magento/inventory](https://github.com/magento/inventory)
 > (Copyright Adobe). Not affiliated with or endorsed by Adobe.
-
-> **Looking for the line that removes the Default Stock?** That work moved to a separate
-> package, [`jeanmarcos/msi-core`](https://github.com/jeanmarcos-dev/msi-core). This package
-> stays a drop-in replacement and keeps receiving fixes; see
-> [A second package](#a-second-package-msi-core) below for which one you want.
 
 ## Compatibility
 
@@ -342,13 +354,11 @@ It carries plain Semantic Versioning instead.
 | `cataloginventory_*` | written as upstream does | frozen, never written |
 | Raw-SQL readers of those tables | keep working | documented break |
 
-**Stay here** if you want the curated fixes and the exclusive features above with
-nothing else changing. **Go there** if you want one inventory system instead of
-two and can accept the migration.
+Only `msi-core` is maintained; see the notice at the top.
 
 The two packages provide the same modules and cannot coexist; `msi-core` declares
 a Composer `conflict` on this one, so a tree holding both is refused rather than
-silently broken. Both are maintained: a fix that applies to both is ported.
+silently broken.
 
 ## Branches
 
